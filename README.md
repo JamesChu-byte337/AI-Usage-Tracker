@@ -2,13 +2,15 @@
 
 A macOS menu-bar app for checking remaining usage in Codex and Claude Code. It does not track general ChatGPT or Claude app usage, API billing, or token totals.
 
-<img src="AI%20Usage%20Tracker%20panel%20light.png" alt="AI Usage Tracker panel" width="300">
+<img src="AI%20Usage%20Tracker%20panel%20light.png" alt="AI Usage Tracker panel" width="300" align="left">
 
 ## What it shows
 
 The panel shows the remaining percentage, a bar, reset time, and last update for each available limit window (usually 5-hour and weekly). Remaining usage is calculated as 100% minus the reported percentage used. The menu-bar icon changes color with the available data and turns gray when a source is missing or stale.
 
 Optional notifications warn when a window reaches 20% remaining. Enable alerts in the panel and allow notifications in macOS.
+
+<br clear="left">
 
 ## Setup
 
