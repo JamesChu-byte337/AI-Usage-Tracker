@@ -1,23 +1,25 @@
 # AI Usage Tracker
 
-A macOS menu-bar app for viewing remaining Codex and Claude Code usage limits.
+A macOS menu-bar app for checking remaining usage in Codex and Claude Code. It does not track general ChatGPT or Claude app usage, API billing, or token totals.
 
-## Features
+## What it shows
 
-See remaining percentages, progress bars, reset times, and freshness for available usage windows. The menu-bar indicator changes color with remaining usage and turns gray when data is missing or stale.
+The panel shows the remaining percentage, a bar, reset time, and last update for each available limit window (usually 5-hour and weekly). Remaining usage is calculated as 100% minus the reported percentage used. The menu-bar icon changes color with the available data and turns gray when a source is missing or stale.
 
-Optional notifications alert you when a usage window reaches 20% remaining. Codex data comes from the signed-in Codex CLI; Claude Code data comes through a local status-line bridge.
+Optional notifications warn when a window reaches 20% remaining. Enable alerts in the panel and allow notifications in macOS.
 
-## Requirements
+## Setup
 
-To build the app, use macOS and Xcode. Codex usage requires a signed-in Codex CLI. Claude Code usage requires Claude Code and the app's status-line bridge.
+Build with macOS and Xcode. Open `AI Usage Tracker.xcodeproj`, select the AI Usage Tracker scheme, and run it.
 
-## Build and run
+Install the [Codex CLI](https://learn.chatgpt.com/docs/codex/cli) and sign in with ChatGPT to use the Codex section. The tracker starts the CLI when you click Connect; it does not install or sign in to Codex for you. If it cannot start, check that `codex` is installed and signed in.
 
-Open `AI Usage Tracker.xcodeproj` in Xcode, select the AI Usage Tracker scheme, and run the app.
+Install and sign in to [Claude Code](https://code.claude.com/docs/en/setup) for the Claude section. In the tracker panel, install the Claude Code bridge, then use Claude Code to generate a status update. The tracker does not install Claude Code itself.
 
-Open the menu-bar item to connect Codex and install the Claude Code bridge. Use Claude Code to produce a status update. Allow notifications if you want low-usage alerts.
+## Data flow
 
-## Notes
+**Codex:** The app launches `codex app-server` and communicates over standard input and output using JSON-RPC. It requests `account/rateLimits/read` on connection and every 60 seconds, and reads rate-limit updates from the server. The CLI uses its existing sign-in; the tracker does not ask for an API key.
 
-The app tracks Codex and Claude Code limits, not general ChatGPT or Claude consumer-app usage. Displayed values depend on the data provided by those tools. Claude Code data can become stale when no new status updates are received.
+**Claude Code:** The bridge adds a status-line command to `~/.claude/settings.json` only if there is no existing status line. It writes the `rate_limits` supplied by Claude Code to `~/.ai-usage-tracker/claude.json`. The tracker reads that local file every 5 seconds and marks the data stale after 150 seconds without an update. Claude Code must be running and sending status updates for the values to change. The bridge can be removed from the panel.
+
+The tracker reads limits through these local integrations; it does not make a separate direct API request for usage. Availability and window names depend on what the two tools report.
