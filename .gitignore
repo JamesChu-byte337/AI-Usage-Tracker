@@ -1,0 +1,7 @@
+/Library artifacts/
+/AI Usage Tracker - Original/
+.DS_Store
+xcuserdata/
+*.xcuserstate
+build/
+DerivedData/
