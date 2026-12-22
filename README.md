@@ -4,37 +4,38 @@ A macOS menu-bar app for checking remaining usage in Codex and Claude Code. It d
 
 <img src="AI%20Usage%20Tracker%20panel%20light.png" alt="AI Usage Tracker panel" width="300" align="left">
 
-## What it shows
+## Interface
 
-The panel shows the remaining percentage, a bar, reset time, and last update for each available limit window (usually 5-hour and weekly). Remaining usage is calculated as 100% minus the reported percentage used. The menu-bar icon changes color with the available data and turns gray when a source is missing or stale.
+Each section shows remaining allowance, reset time and last update for the windows reported by the tools, usually 5-hour and weekly. The bars are calculated as 100% minus the reported percentage used.
 
-Optional notifications warn when a window reaches 20% remaining. Enable alerts in the panel and allow notifications in macOS.
+Codex has **Refresh** and **Disconnect** controls. Claude Code must be running to update its numbers; old readings are marked stale. The Claude bridge can be removed from the panel.
 
-From the panel, use **Refresh** to request a new Codex reading or **Disconnect** to stop the connection. Claude Code sends updates while it runs; the last-update timestamp helps identify stale values. The Claude Code bridge can also be removed from the panel.
+20% alerts are optional. Enable them in the panel and allow notifications in macOS.
 
-**Menu-bar colors:** The icon uses each service's lowest reported window. It is green when their average is above 60%, yellow at 60% or below, and red when both are at or below 20%. Gray means a source is missing or Claude data is stale.
-
+**Menu-bar icon:** The app uses the lowest window from each service. Red means both are at or below 20%. Otherwise, yellow means their average is at or below 60%, and green is above that. Gray means a source is missing or Claude data is stale.
 
 <br clear="left">
 
 ## Setup
 
-Build with macOS and Xcode. Open `AI Usage Tracker.xcodeproj`, select the AI Usage Tracker scheme, and run it.
+Open `AI Usage Tracker.xcodeproj` in Xcode, select the AI Usage Tracker scheme and run it on macOS.
 
-Install the [Codex CLI](https://learn.chatgpt.com/docs/codex/cli) and sign in with ChatGPT to use the Codex section. The tracker starts the CLI when you click Connect; it does not install or sign in to Codex for you. If it cannot start, check that `codex` is installed and signed in.
+Install the [Codex CLI](https://learn.chatgpt.com/docs/codex/cli) and sign in with ChatGPT. Click Connect in the tracker. The app starts the CLI; it doesn't install or sign in to Codex for you.
 
-Install and sign in to [Claude Code](https://code.claude.com/docs/en/setup) for the Claude section. In the tracker panel, install the Claude Code bridge, then use Claude Code to generate a status update. The tracker does not install Claude Code itself.
+Install and sign in to [Claude Code](https://code.claude.com/docs/en/setup). In the panel, install the Claude Code bridge, then run Claude Code to send a status update. The tracker doesn't install Claude Code.
 
-## Data flow
+## How it gets the data
 
-**Codex:** The app launches `codex app-server` and communicates over standard input and output using JSON-RPC. It requests `account/rateLimits/read` on connection and every 60 seconds, and reads rate-limit updates from the server. The CLI uses its existing sign-in; the tracker does not ask for an API key.
+**Codex:** Connect starts `codex app-server`. The tracker talks to it over standard input and output using JSON-RPC, calls `account/rateLimits/read` on connection and every 60 seconds, and listens for updates. It uses the CLI's existing sign-in; the tracker doesn't ask for an API key.
 
-**Claude Code:** The bridge adds a status-line command to `~/.claude/settings.json` only if there is no existing status line. It writes the `rate_limits` supplied by Claude Code to `~/.ai-usage-tracker/claude.json`. The tracker reads that local file every 5 seconds and marks the data stale after 150 seconds without an update. Claude Code must be running and sending status updates for the values to change. The bridge can be removed from the panel.
+**Claude Code:** The bridge adds a status-line command to `~/.claude/settings.json` only if there isn't one already. It writes Claude Code's `rate_limits` to `~/.ai-usage-tracker/claude.json`. The tracker reads that file every 5 seconds and marks it stale after 150 seconds without an update. You can remove the bridge from the panel.
 
-The tracker reads limits through these local integrations; it does not make a separate direct API request for usage. Availability and window names depend on what the two tools report.
+Neither integration makes a separate direct API request for usage. The available windows depend on what Codex and Claude Code report.
 
 ## Troubleshooting
 
-- **Codex does not connect:** Check that `codex` is installed and signed in, then use Connect in the panel.
-- **Claude data is stale:** Run Claude Code after installing the bridge so it can send a status update. Snapshots are marked stale after 150 seconds without an update.
-- **Bridge not installed:** The tracker does not overwrite an existing status line. Check `~/.claude/settings.json` before changing that configuration.
+**Codex won't connect:** Make sure `codex` is installed and signed in, then try Connect again.
+
+**Claude numbers are stale:** Run Claude Code after installing the bridge and wait for a status update.
+
+**Bridge won't install:** Check for an existing status line in `~/.claude/settings.json`. The tracker won't overwrite it.
